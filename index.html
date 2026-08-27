@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Resolume Remote — preview</title>
+<title>Resolume Remote</title>
 <style>
   :root{
     --bg: #0B0D10;
@@ -27,129 +27,302 @@
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);min-height:100vh;}
   body{padding: max(16px, env(safe-area-inset-top)) 16px 32px;}
   h1,h2,h3{margin:0;font-weight:600;}
-
-  .preview-banner{
-    background:var(--panel-2);border:1px dashed var(--border-strong);border-radius:10px;
-    padding:9px 12px;font-size:11.5px;color:var(--text-dim);margin-bottom:16px;line-height:1.5;
-  }
-  .preview-banner b{color:var(--text);}
+  button{font-family:inherit;}
+  input{font-family:inherit;}
 
   .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
   .brand{display:flex;align-items:center;gap:10px;}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px var(--live-dim);flex-shrink:0;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--text-faint);flex-shrink:0;transition:background .2s, box-shadow .2s;}
+  .brand .dot.live{background:var(--live);box-shadow:0 0 0 4px var(--live-dim);}
+  .brand .dot.err{background:var(--danger);}
   .brand h1{font-size:16px;letter-spacing:.2px;}
   .brand .sub{font-size:11px;color:var(--text-faint);margin-top:1px;}
-  .icon-btn{background:none;border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .icon-btn{background:none;border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .icon-btn:active{background:var(--panel-2);}
+
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-faint);margin-bottom:12px;}
+
+  .field{margin-bottom:10px;}
+  .field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;}
+  .row{display:flex;gap:10px;}
+  .row > .field{flex:1;}
+  .field select, .field input[type=text], .field input[type=number]{
+    width:100%;background:var(--panel-2);border:1px solid var(--border-strong);color:var(--text);
+    border-radius:8px;padding:9px 10px;font-size:14px;outline:none;
+  }
+  .field select:focus, .field input:focus{border-color:var(--accent);}
+  .btn{
+    width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;
+    padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;
+  }
+  .btn:active{background:var(--accent-dim);}
+  .btn.secondary{background:var(--panel-2);border:1px solid var(--border-strong);color:var(--text);}
+  .btn.small{padding:7px 10px;font-size:12px;width:auto;margin-top:0;}
+  .btn:disabled{opacity:.5;}
+
+  .error-box{background:#2A1414;border:1px solid #4A2323;color:#FF9A9A;font-size:12.5px;
+    padding:10px 12px;border-radius:8px;margin-top:10px;line-height:1.5;}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--text-faint);font-size:13px;}
+  .empty i{display:block;font-size:11px;margin-bottom:6px;}
 
   .comp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 2px;}
   .comp-header .name{font-size:14px;font-weight:600;}
   .comp-header .meta{font-size:11px;color:var(--text-faint);}
 
-  .col-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
-  .col-row::-webkit-scrollbar{display:none;}
-  .col-btn{flex:0 0 auto;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
-    font-size:11px;padding:8px 12px;border-radius:8px;white-space:nowrap;}
-  .col-btn.active{border-color:var(--accent);color:#D8CFFF;background:rgba(124,92,252,.14);}
-
   .layer{margin-bottom:10px;}
   .layer-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;}
   .layer-head .lname{font-size:12px;font-weight:600;color:var(--text-dim);}
-  .clear-btn{background:none;border:none;color:var(--text-faint);font-size:11px;text-decoration:underline;padding:2px;}
+  .clear-btn{background:none;border:none;color:var(--text-faint);font-size:11px;cursor:pointer;text-decoration:underline;padding:2px;}
 
   .clip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
   .clip-row::-webkit-scrollbar{display:none;}
   .clip{
     flex:0 0 auto;width:74px;height:60px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;
-    font-size:10.5px;color:var(--text-dim);padding:4px;position:relative;line-height:1.25;
+    font-size:10.5px;color:var(--text-dim);padding:4px;cursor:pointer;position:relative;line-height:1.25;
+    -webkit-tap-highlight-color:transparent;
   }
-  .clip.empty-clip{color:var(--text-faint);border-style:dashed;}
+  .clip:active{transform:scale(.96);}
+  .clip.empty-clip{color:var(--text-faint);border-style:dashed;cursor:default;}
   .clip.connected{background:rgba(124,92,252,.18);border-color:var(--accent);color:#D8CFFF;}
-  .clip.previewing{border-color:var(--warn);color:#FFD9A0;}
+  .clip.previewing{border-color:var(--warn);}
   .clip .pulse{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--live);}
 
+  .col-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+  .col-row::-webkit-scrollbar{display:none;}
+  .col-btn{flex:0 0 auto;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
+    font-size:11px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+  .col-btn:active{background:var(--border);}
+
   .footer-note{font-size:11px;color:var(--text-faint);text-align:center;margin-top:18px;line-height:1.6;}
+  .footer-note a{color:var(--text-dim);}
 </style>
 </head>
 <body>
 
-<div class="preview-banner">
-  <b>Static preview</b> — sample composition, nothing here is live. Buttons don't do anything.
-  This shows what <code>resolume-remote.html</code> looks like once it's connected.
-</div>
-
 <div class="topbar">
   <div class="brand">
-    <div class="dot"></div>
+    <div class="dot" id="statusDot"></div>
     <div>
       <h1>Resolume remote</h1>
-      <div class="sub">100.94.12.3:8080</div>
+      <div class="sub" id="statusText">Not connected</div>
     </div>
   </div>
-  <button class="icon-btn" aria-label="Connection settings">⚙</button>
+  <button class="icon-btn" id="settingsToggle" aria-label="Connection settings">⚙</button>
 </div>
 
-<div class="comp-header">
-  <div class="name">Friday Warehouse Set</div>
-  <div class="meta">4 layers</div>
-</div>
-
-<div class="col-row">
-  <button class="col-btn">Intro</button>
-  <button class="col-btn active">Drop 1</button>
-  <button class="col-btn">Break</button>
-  <button class="col-btn">Drop 2</button>
-  <button class="col-btn">Outro</button>
-  <button class="col-btn">Strobe FX</button>
-</div>
-
-<div class="layer">
-  <div class="layer-head"><span class="lname">Layer 4 — overlay</span><button class="clear-btn">clear</button></div>
-  <div class="clip-row">
-    <div class="clip empty-clip"></div>
-    <div class="clip">Logo mask</div>
-    <div class="clip connected"><span class="pulse"></span>Grid glitch</div>
-    <div class="clip">Static noise</div>
-    <div class="clip empty-clip"></div>
+<div class="panel" id="settingsPanel">
+  <h2>Connection</h2>
+  <div class="row">
+    <div class="field">
+      <label for="protocol">Protocol</label>
+      <select id="protocol">
+        <option value="http">http</option>
+        <option value="https">https</option>
+      </select>
+    </div>
+    <div class="field" style="flex:2">
+      <label for="host">Host / Tailscale IP</label>
+      <input type="text" id="host" placeholder="100.x.x.x" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="field" style="flex:1">
+      <label for="port">Port</label>
+      <input type="number" id="port" placeholder="8080" value="8080">
+    </div>
   </div>
+  <button class="btn" id="connectBtn">Connect</button>
+  <div class="error-box" id="errorBox" style="display:none;"></div>
 </div>
 
-<div class="layer">
-  <div class="layer-head"><span class="lname">Layer 3 — FX</span><button class="clear-btn">clear</button></div>
-  <div class="clip-row">
-    <div class="clip previewing">Strobe white</div>
-    <div class="clip">RGB shift</div>
-    <div class="clip">Scanlines</div>
-    <div class="clip empty-clip"></div>
-    <div class="clip empty-clip"></div>
-  </div>
-</div>
-
-<div class="layer">
-  <div class="layer-head"><span class="lname">Layer 2 — visuals</span><button class="clear-btn">clear</button></div>
-  <div class="clip-row">
-    <div class="clip">Tunnel loop</div>
-    <div class="clip connected"><span class="pulse"></span>Particle field</div>
-    <div class="clip">Kaleido A</div>
-    <div class="clip">Kaleido B</div>
-    <div class="clip">City lights</div>
-    <div class="clip empty-clip"></div>
-  </div>
-</div>
-
-<div class="layer">
-  <div class="layer-head"><span class="lname">Layer 1 — background</span><button class="clear-btn">clear</button></div>
-  <div class="clip-row">
-    <div class="clip">Black</div>
-    <div class="clip connected"><span class="pulse"></span>Gradient slow</div>
-    <div class="clip">Smoke</div>
-    <div class="clip">Color wash</div>
+<div id="content">
+  <div class="empty">
+    <i>NO CONNECTION</i>
+    Enter your Resolume machine's address above and connect.<br>
+    On a different network, use its Tailscale IP.
   </div>
 </div>
 
 <div class="footer-note">
-  This is a mock-up for reference only — open resolume-remote.html to connect for real.
+  Enable <b>Preferences → Webserver</b> in Resolume first.<br>
+  Settings reset when this page reloads — they aren't saved anywhere.
 </div>
+
+<script>
+(function(){
+  var settingsPanel = document.getElementById('settingsPanel');
+  var settingsToggle = document.getElementById('settingsToggle');
+  var statusDot = document.getElementById('statusDot');
+  var statusText = document.getElementById('statusText');
+  var errorBox = document.getElementById('errorBox');
+  var content = document.getElementById('content');
+  var connectBtn = document.getElementById('connectBtn');
+
+  var state = { base: null, ws: null, connected: false, composition: null, reconnectTimer: null };
+
+  settingsToggle.addEventListener('click', function(){
+    settingsPanel.style.display = settingsPanel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  function showError(msg){
+    errorBox.style.display = 'block';
+    errorBox.textContent = msg;
+  }
+  function hideError(){ errorBox.style.display = 'none'; }
+
+  function setStatus(mode, text){
+    statusDot.className = 'dot' + (mode === 'live' ? ' live' : mode === 'err' ? ' err' : '');
+    statusText.textContent = text;
+  }
+
+  connectBtn.addEventListener('click', function(){
+    hideError();
+    var protocol = document.getElementById('protocol').value;
+    var host = document.getElementById('host').value.trim();
+    var port = document.getElementById('port').value.trim() || '8080';
+    if(!host){ showError('Enter a host or IP address first.'); return; }
+
+    if(state.ws){ try{ state.ws.close(); }catch(e){} }
+    clearTimeout(state.reconnectTimer);
+
+    state.base = protocol + '://' + host + ':' + port;
+    connectBtn.disabled = true;
+    connectBtn.textContent = 'Connecting…';
+    setStatus('idle', 'Connecting…');
+
+    fetch(state.base + '/api/v1/composition')
+      .then(function(res){
+        if(!res.ok) throw new Error('Server responded with ' + res.status);
+        return res.json();
+      })
+      .then(function(comp){
+        state.composition = comp;
+        renderComposition(comp);
+        openSocket(protocol === 'https' ? 'wss' : 'ws', host, port);
+        connectBtn.disabled = false;
+        connectBtn.textContent = 'Reconnect';
+        settingsPanel.style.display = 'none';
+      })
+      .catch(function(err){
+        connectBtn.disabled = false;
+        connectBtn.textContent = 'Connect';
+        setStatus('err', 'Connection failed');
+        showError(
+          "Couldn't reach Resolume at " + state.base + ".\n\n" +
+          "Check: Webserver enabled in Resolume Preferences, the address is reachable " +
+          "from this device (same network or Tailscale), and the port matches. " +
+          "If this page is hosted on a different domain than Resolume, the browser's " +
+          "CORS policy may also be blocking the request \u2014 in that case, save this file " +
+          "into Resolume's own Webserver folder and load it from there instead."
+        );
+      });
+  });
+
+  function openSocket(wsProto, host, port){
+    var ws = new WebSocket(wsProto + '://' + host + ':' + port + '/api/v1');
+    state.ws = ws;
+    ws.onopen = function(){ setStatus('live', state.base.replace(/^https?:\/\//,'')); };
+    ws.onmessage = function(ev){
+      try{
+        var msg = JSON.parse(ev.data);
+        if(msg && msg.layers){
+          state.composition = msg;
+          renderComposition(msg);
+        } else if(msg && msg.type === 'composition_update' && msg.value){
+          state.composition = msg.value;
+          renderComposition(msg.value);
+        }
+      }catch(e){}
+    };
+    ws.onclose = function(){
+      setStatus('err', 'Disconnected \u2014 retrying…');
+      state.reconnectTimer = setTimeout(function(){
+        if(state.base) openSocket(wsProto, host, port);
+      }, 3000);
+    };
+    ws.onerror = function(){};
+  }
+
+  function apiPost(path){
+    return fetch(state.base + '/api/v1' + path, { method: 'POST' }).catch(function(){});
+  }
+
+  function clipStateClass(connectedVal){
+    if(!connectedVal) return '';
+    var v = (connectedVal.value || connectedVal) + '';
+    if(v.indexOf('Connected') === 0) return 'connected';
+    if(v.indexOf('Previewing') === 0) return 'previewing';
+    return '';
+  }
+
+  function renderComposition(comp){
+    if(!comp || !comp.layers){
+      content.innerHTML = '<div class="empty"><i>NO COMPOSITION</i>Connected, but no composition data was returned.</div>';
+      return;
+    }
+
+    var html = '';
+    html += '<div class="comp-header"><div class="name">' + escapeHtml(comp.name && comp.name.value || 'Composition') +
+      '</div><div class="meta">' + comp.layers.length + ' layers</div></div>';
+
+    if(comp.columns && comp.columns.length){
+      html += '<div class="col-row">';
+      comp.columns.forEach(function(col, ci){
+        var idx = ci + 1;
+        html += '<button class="col-btn" data-col="' + idx + '">' +
+          escapeHtml((col.name && col.name.value) || ('Col ' + idx)) + '</button>';
+      });
+      html += '</div>';
+    }
+
+    comp.layers.slice().reverse().forEach(function(layer, revIdx){
+      var layerIdx = comp.layers.length - revIdx;
+      html += '<div class="layer">';
+      html += '<div class="layer-head"><span class="lname">' +
+        escapeHtml((layer.name && layer.name.value) || ('Layer ' + layerIdx)) +
+        '</span><button class="clear-btn" data-clear-layer="' + layerIdx + '">clear</button></div>';
+      html += '<div class="clip-row">';
+      (layer.clips || []).forEach(function(clip, ci){
+        var clipIdx = ci + 1;
+        var cls = clipStateClass(clip.connected);
+        var isEmpty = !clip.name || !clip.name.value;
+        html += '<div class="clip ' + (isEmpty ? 'empty-clip' : cls) +
+          '" data-layer="' + layerIdx + '" data-clip="' + clipIdx + '" data-empty="' + (isEmpty ? '1':'0') + '">' +
+          (cls === 'connected' ? '<span class="pulse"></span>' : '') +
+          escapeHtml(isEmpty ? '' : (clip.name.value || '')) +
+          '</div>';
+      });
+      html += '</div></div>';
+    });
+
+    content.innerHTML = html;
+
+    content.querySelectorAll('.clip').forEach(function(el){
+      if(el.dataset.empty === '1') return;
+      el.addEventListener('click', function(){
+        apiPost('/composition/layers/' + el.dataset.layer + '/clips/' + el.dataset.clip + '/connect');
+      });
+    });
+    content.querySelectorAll('[data-clear-layer]').forEach(function(el){
+      el.addEventListener('click', function(){
+        apiPost('/composition/layers/' + el.dataset.clearLayer + '/clear');
+      });
+    });
+    content.querySelectorAll('[data-col]').forEach(function(el){
+      el.addEventListener('click', function(){
+        apiPost('/composition/columns/' + el.dataset.col + '/connect');
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    return (s+'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+})();
+</script>
 
 </body>
 </html>
