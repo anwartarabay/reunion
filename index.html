@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resolume Remote — preview</title>
+<style>
+  :root{
+    --bg: #0B0D10;
+    --panel: #14171C;
+    --panel-2: #1B1F26;
+    --border: #262B33;
+    --border-strong: #363D48;
+    --text: #E8EAED;
+    --text-dim: #8A9099;
+    --text-faint: #565C66;
+    --accent: #7C5CFC;
+    --accent-dim: #4A3A9E;
+    --live: #28E0D0;
+    --live-dim: #0F5F58;
+    --danger: #FC5C5C;
+    --warn: #FFB454;
+    --radius: 10px;
+    font-family: -apple-system, "Segoe UI", Inter, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);min-height:100vh;}
+  body{padding: max(16px, env(safe-area-inset-top)) 16px 32px;}
+  h1,h2,h3{margin:0;font-weight:600;}
+
+  .preview-banner{
+    background:var(--panel-2);border:1px dashed var(--border-strong);border-radius:10px;
+    padding:9px 12px;font-size:11.5px;color:var(--text-dim);margin-bottom:16px;line-height:1.5;
+  }
+  .preview-banner b{color:var(--text);}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px var(--live-dim);flex-shrink:0;}
+  .brand h1{font-size:16px;letter-spacing:.2px;}
+  .brand .sub{font-size:11px;color:var(--text-faint);margin-top:1px;}
+  .icon-btn{background:none;border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:15px;}
+
+  .comp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 2px;}
+  .comp-header .name{font-size:14px;font-weight:600;}
+  .comp-header .meta{font-size:11px;color:var(--text-faint);}
+
+  .col-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+  .col-row::-webkit-scrollbar{display:none;}
+  .col-btn{flex:0 0 auto;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
+    font-size:11px;padding:8px 12px;border-radius:8px;white-space:nowrap;}
+  .col-btn.active{border-color:var(--accent);color:#D8CFFF;background:rgba(124,92,252,.14);}
+
+  .layer{margin-bottom:10px;}
+  .layer-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;}
+  .layer-head .lname{font-size:12px;font-weight:600;color:var(--text-dim);}
+  .clear-btn{background:none;border:none;color:var(--text-faint);font-size:11px;text-decoration:underline;padding:2px;}
+
+  .clip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+  .clip-row::-webkit-scrollbar{display:none;}
+  .clip{
+    flex:0 0 auto;width:74px;height:60px;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:10.5px;color:var(--text-dim);padding:4px;position:relative;line-height:1.25;
+  }
+  .clip.empty-clip{color:var(--text-faint);border-style:dashed;}
+  .clip.connected{background:rgba(124,92,252,.18);border-color:var(--accent);color:#D8CFFF;}
+  .clip.previewing{border-color:var(--warn);color:#FFD9A0;}
+  .clip .pulse{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--live);}
+
+  .footer-note{font-size:11px;color:var(--text-faint);text-align:center;margin-top:18px;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="preview-banner">
+  <b>Static preview</b> — sample composition, nothing here is live. Buttons don't do anything.
+  This shows what <code>resolume-remote.html</code> looks like once it's connected.
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>Resolume remote</h1>
+      <div class="sub">100.94.12.3:8080</div>
+    </div>
+  </div>
+  <button class="icon-btn" aria-label="Connection settings">⚙</button>
+</div>
+
+<div class="comp-header">
+  <div class="name">Friday Warehouse Set</div>
+  <div class="meta">4 layers</div>
+</div>
+
+<div class="col-row">
+  <button class="col-btn">Intro</button>
+  <button class="col-btn active">Drop 1</button>
+  <button class="col-btn">Break</button>
+  <button class="col-btn">Drop 2</button>
+  <button class="col-btn">Outro</button>
+  <button class="col-btn">Strobe FX</button>
+</div>
+
+<div class="layer">
+  <div class="layer-head"><span class="lname">Layer 4 — overlay</span><button class="clear-btn">clear</button></div>
+  <div class="clip-row">
+    <div class="clip empty-clip"></div>
+    <div class="clip">Logo mask</div>
+    <div class="clip connected"><span class="pulse"></span>Grid glitch</div>
+    <div class="clip">Static noise</div>
+    <div class="clip empty-clip"></div>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="layer-head"><span class="lname">Layer 3 — FX</span><button class="clear-btn">clear</button></div>
+  <div class="clip-row">
+    <div class="clip previewing">Strobe white</div>
+    <div class="clip">RGB shift</div>
+    <div class="clip">Scanlines</div>
+    <div class="clip empty-clip"></div>
+    <div class="clip empty-clip"></div>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="layer-head"><span class="lname">Layer 2 — visuals</span><button class="clear-btn">clear</button></div>
+  <div class="clip-row">
+    <div class="clip">Tunnel loop</div>
+    <div class="clip connected"><span class="pulse"></span>Particle field</div>
+    <div class="clip">Kaleido A</div>
+    <div class="clip">Kaleido B</div>
+    <div class="clip">City lights</div>
+    <div class="clip empty-clip"></div>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="layer-head"><span class="lname">Layer 1 — background</span><button class="clear-btn">clear</button></div>
+  <div class="clip-row">
+    <div class="clip">Black</div>
+    <div class="clip connected"><span class="pulse"></span>Gradient slow</div>
+    <div class="clip">Smoke</div>
+    <div class="clip">Color wash</div>
+  </div>
+</div>
+
+<div class="footer-note">
+  This is a mock-up for reference only — open resolume-remote.html to connect for real.
+</div>
+
+</body>
+</html>
